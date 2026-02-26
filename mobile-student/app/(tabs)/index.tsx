@@ -1,0 +1,18 @@
+import { View, Text } from "react-native";
+
+export default function HomeScreen() {
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#f2f2f2",
+      }}
+    >
+      <Text style={{ fontSize: 20, fontWeight: "bold" }}>
+        Student Home Screen
+      </Text>
+    </View>
+  );
+}
