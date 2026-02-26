@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -8,13 +8,34 @@ import {
   SafeAreaView,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { AuthContext } from "../../context/AuthContext";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const { login } = useContext(AuthContext);
+
+  const [admissionNumber, setAdmissionNumber] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      await login(admissionNumber, password);
+
+      router.replace("/tracking");
+    } catch (err: any) {
+      setError("Invalid credentials");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#f2f2f2" }}>
@@ -29,8 +50,8 @@ export default function LoginScreen() {
             justifyContent: "space-between",
           }}
         >
-          {/* Header */}
           <View>
+            {/* Header */}
             <View style={{ flexDirection: "row", marginTop: 20 }}>
               <Image
                 source={require("../../assets/images/logo.png")}
@@ -51,14 +72,16 @@ export default function LoginScreen() {
 
             {/* Form */}
             <View style={{ marginTop: 50 }}>
-              <Text style={{ fontSize: 26, fontWeight: "700", marginBottom: 20 }}>
+              <Text
+                style={{ fontSize: 26, fontWeight: "700", marginBottom: 20 }}
+              >
                 Login
               </Text>
 
               <TextInput
-                placeholder="Enter Email"
-                value={email}
-                onChangeText={setEmail}
+                placeholder="Admission Number"
+                value={admissionNumber}
+                onChangeText={setAdmissionNumber}
                 style={{
                   backgroundColor: "#d9d9d9",
                   borderRadius: 20,
@@ -68,7 +91,7 @@ export default function LoginScreen() {
               />
 
               <TextInput
-                placeholder="Enter Password"
+                placeholder="Roll Number"
                 secureTextEntry
                 value={password}
                 onChangeText={setPassword}
@@ -79,6 +102,10 @@ export default function LoginScreen() {
                 }}
               />
 
+              {error ? (
+                <Text style={{ color: "red", marginTop: 10 }}>{error}</Text>
+              ) : null}
+
               <TouchableOpacity
                 onPress={() => router.push("/(auth)/forgot-password")}
                 style={{ marginTop: 10 }}
@@ -87,7 +114,7 @@ export default function LoginScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                onPress={() => router.replace("/tracking")}
+                onPress={handleLogin}
                 style={{
                   backgroundColor: "#f4a261",
                   padding: 16,
@@ -95,20 +122,24 @@ export default function LoginScreen() {
                   alignItems: "center",
                   marginTop: 30,
                 }}
+                disabled={loading}
               >
-                <Text style={{ fontWeight: "700", fontSize: 16 }}>
-                  Login
-                </Text>
+                {loading ? (
+                  <ActivityIndicator color="black" />
+                ) : (
+                  <Text style={{ fontWeight: "700", fontSize: 16 }}>
+                    Login
+                  </Text>
+                )}
               </TouchableOpacity>
             </View>
           </View>
 
-          {/* Bottom Bus */}
           <Image
             source={require("../../assets/images/bus.png")}
             style={{
               width: "100%",
-              height: 800,
+              height: 250,
               resizeMode: "contain",
               marginBottom: 20,
             }}
