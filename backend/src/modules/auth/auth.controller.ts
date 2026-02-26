@@ -1,5 +1,9 @@
 import { Request, Response } from "express";
-import { loginUser } from "./auth.service";
+import {
+  loginUser,
+  refreshAccessToken,
+  logoutUser,
+} from "./auth.service";
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -8,6 +12,30 @@ export const login = async (req: Request, res: Response) => {
     const result = await loginUser(admissionNumber, password);
 
     res.json(result);
+  } catch (error: any) {
+    res.status(401).json({ message: error.message });
+  }
+};
+
+export const refresh = async (req: Request, res: Response) => {
+  try {
+    const { refreshToken } = req.body;
+    console.log("Body received:", req.body);
+    const result = await refreshAccessToken(refreshToken);
+
+    res.json(result);
+  } catch (error: any) {
+    res.status(401).json({ message: error.message });
+  }
+};
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+    const { refreshToken } = req.body;
+
+    await logoutUser(refreshToken);
+
+    res.json({ message: "Logged out successfully" });
   } catch (error: any) {
     res.status(400).json({ message: error.message });
   }
