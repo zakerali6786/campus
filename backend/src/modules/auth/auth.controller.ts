@@ -7,6 +7,9 @@ import {
 
 export const login = async (req: Request, res: Response) => {
   try {
+    console.log("LOGIN HIT FROM:", req.headers["user-agent"]);
+    console.log("REQUEST BODY:", req.body);
+
     const { admissionNumber, password } = req.body;
 
     const result = await loginUser(admissionNumber, password);
@@ -40,3 +43,4 @@ export const logout = async (req: Request, res: Response) => {
     res.status(400).json({ message: error.message });
   }
 };
+

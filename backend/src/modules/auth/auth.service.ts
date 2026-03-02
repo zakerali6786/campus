@@ -18,7 +18,7 @@ export const loginUser = async (
   });
 
   if (!user) {
-    throw new Error("User not found");
+    throw new Error("User not found, ask Transport dept. to add you :)");
   }
 
   const isPasswordValid = await comparePassword(
@@ -26,8 +26,11 @@ export const loginUser = async (
     user.passwordHash
   );
 
+  console.log("Entered password:", password);
+  console.log("Stored hash:", user.passwordHash);
+
   if (!isPasswordValid) {
-    throw new Error("Invalid credentials");
+    throw new Error("Wrong Password Buddy!");
   }
 
   const accessToken = generateAccessToken({

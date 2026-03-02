@@ -27,6 +27,8 @@ export const requireAuth = (
   }
 };
 
+
+
 export const requireRole = (role: string) => {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!req.user || req.user.role !== role) {
