@@ -1,20 +1,72 @@
 import axios from "axios";
 import { Platform } from "react-native";
+import {
+  getAccessToken,
+  getRefreshToken,
+  saveTokens,
+  clearTokens,
+} from "./tokenService";
 
-const getBaseURL = () => {
-  if (Platform.OS === "android") {
-    return "http://172.17.22.65:5000/api"; 
-    // replace with YOUR IPv4
-  }
+const BASE_URL =
+  Platform.OS === "android" || Platform.OS === "ios"
+    ? "http://192.168.1.8:5000/api"
+    : "http://localhost:5000/api";
 
-  if (Platform.OS === "ios") {
-    return "http://172.17.22.65:5000/api";
-  }
-
-  // Web
-  return "http://localhost:5000/api";
-};
+console.log("Using API:", BASE_URL);
 
 export const api = axios.create({
-  baseURL: getBaseURL(),
+  baseURL: BASE_URL,
 });
+
+// Attach access token automatically
+api.interceptors.request.use(async (config) => {
+  const token = await getAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Auto refresh on 401
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true;
+
+      const refreshToken = await getRefreshToken();
+
+      if (!refreshToken) {
+        await clearTokens();
+        return Promise.reject(error);
+      }
+
+      try {
+        const res = await axios.post(
+          `${BASE_URL}/auth/refresh`,
+          { refreshToken }
+        );
+
+        await saveTokens(
+          res.data.accessToken,
+          res.data.refreshToken
+        );
+
+        originalRequest.headers.Authorization =
+          `Bearer ${res.data.accessToken}`;
+
+        return api(originalRequest);
+      } catch (err) {
+        await clearTokens();
+        return Promise.reject(err);
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);

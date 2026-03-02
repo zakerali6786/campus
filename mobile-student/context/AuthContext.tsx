@@ -1,52 +1,84 @@
 import React, { createContext, useEffect, useState } from "react";
-import { saveTokens, getAccessToken, clearTokens } from "../services/tokenService";
+import {
+  saveTokens,
+  getAccessToken,
+  getRefreshToken,
+  clearTokens,
+} from "../services/tokenService";
 import { loginRequest } from "../services/authService";
 
 interface AuthContextType {
   user: any;
   loading: boolean;
+  isAuthenticated: boolean;
   login: (admissionNumber: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  isAuthenticated: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType>(
   {} as AuthContextType
 );
 
-export const AuthProvider = ({ children }: any) => {
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const isAuthenticated = !!user;
 
   useEffect(() => {
-    const loadToken = async () => {
-      const token = await getAccessToken();
-      if (token) {
-        setUser({ token });
+    const restoreSession = async () => {
+      try {
+        const accessToken = await getAccessToken();
+        const refreshToken = await getRefreshToken();
+
+        if (accessToken && refreshToken) {
+          setUser({ loggedIn: true });
+        }
+      } catch (error) {
+        console.log("Session restore failed:", error);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
-    loadToken();
+
+    restoreSession();
   }, []);
 
   const login = async (admissionNumber: string, password: string) => {
-    const data = await loginRequest(admissionNumber, password);
+    try {
+      const data = await loginRequest(admissionNumber, password);
 
-    await saveTokens(data.accessToken, data.refreshToken);
+      await saveTokens(data.accessToken, data.refreshToken);
 
-    setUser(data.user);
+      setUser(data.user);
+    } catch (error: any) {
+      console.log(
+        "Login error:",
+        error?.response?.data || error.message
+      );
+      throw error;
+    }
   };
 
   const logout = async () => {
-    await clearTokens();
-    setUser(null);
+    try {
+      await clearTokens();
+    } catch (error) {
+      console.log("Logout error:", error);
+    } finally {
+      setUser(null);
+    }
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, login, logout, isAuthenticated, loading }}
+      value={{
+        user,
+        loading,
+        isAuthenticated,
+        login,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

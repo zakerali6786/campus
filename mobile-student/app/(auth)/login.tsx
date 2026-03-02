@@ -27,9 +27,10 @@ export default function LoginScreen() {
       setLoading(true);
       setError("");
 
-      await login(admissionNumber, password);
+      console.log("Admission:", admissionNumber);
+      console.log("Password:", password);
 
-      router.replace("/tracking");
+      await login(admissionNumber.trim(), password.trim());
     } catch (err: any) {
       setError("Invalid credentials");
     } finally {
