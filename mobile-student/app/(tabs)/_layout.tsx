@@ -1,21 +1,15 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function TabLayout() {
+export default function Layout() {
   return (
-    <Tabs
-      initialRouteName="index"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: "#f4a261",
-      }}
-    >
+    <Tabs screenOptions={{ headerShown: false }}>
+
       <Tabs.Screen
-        name="index"
+        name="home"
         options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="home" size={24} color={color} />
           ),
         }}
       />
@@ -23,12 +17,12 @@ export default function TabLayout() {
       <Tabs.Screen
         name="tracking"
         options={{
-          title: "Tracking",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bus" size={size} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Ionicons name="location" size={24} color={color} />
           ),
         }}
       />
+
     </Tabs>
   );
 }

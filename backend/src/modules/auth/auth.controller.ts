@@ -15,32 +15,45 @@ export const login = async (req: Request, res: Response) => {
     const result = await loginUser(admissionNumber, password);
 
     res.json(result);
+
   } catch (error: any) {
-    res.status(401).json({ message: error.message });
+
+    console.error("Login error:", error.message);
+
+    res.status(401).json({
+      message: error.message || "Invalid credentials",
+    });
   }
 };
 
 export const refresh = async (req: Request, res: Response) => {
   try {
+
     const { refreshToken } = req.body;
-    console.log("Body received:", req.body);
+
     const result = await refreshAccessToken(refreshToken);
 
     res.json(result);
+
   } catch (error: any) {
+
     res.status(401).json({ message: error.message });
+
   }
 };
 
 export const logout = async (req: Request, res: Response) => {
   try {
+
     const { refreshToken } = req.body;
 
     await logoutUser(refreshToken);
 
     res.json({ message: "Logged out successfully" });
+
   } catch (error: any) {
+
     res.status(400).json({ message: error.message });
+
   }
 };
-

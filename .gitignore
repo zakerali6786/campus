@@ -1,4 +1,11 @@
 node_modules
-dist
-.env
 .expo
+.env
+dist
+build
+.expo-shared
+coverage
+*.log
+npm-debug.log
+yarn-error.log
+.DS_Store

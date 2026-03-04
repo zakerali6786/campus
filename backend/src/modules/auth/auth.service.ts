@@ -10,29 +10,46 @@ import bcrypt from "bcrypt";
 
 // ================= LOGIN =================
 export const loginUser = async (
-  admissionNumber: string,
+  identifier: string,
   password: string
 ) => {
-  const user = await prisma.user.findUnique({
-    where: { admissionNumber },
+
+  const cleanIdentifier = identifier.trim();
+
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { admissionNumber: cleanIdentifier },
+        { email: cleanIdentifier }
+      ],
+    },
   });
 
   if (!user) {
     throw new Error("User not found, ask Transport dept. to add you :)");
   }
 
+  if (!user.isActive) {
+    throw new Error("User account is disabled");
+  }
+
+  // DEBUG LOGS
+  console.log("Identifier:", cleanIdentifier);
+  console.log("Entered password:", password);
+  console.log("Stored hash:", user.passwordHash);
+
   const isPasswordValid = await comparePassword(
     password,
     user.passwordHash
   );
 
-  console.log("Entered password:", password);
-  console.log("Stored hash:", user.passwordHash);
+  console.log("Password match:", isPasswordValid);
 
   if (!isPasswordValid) {
     throw new Error("Wrong Password Buddy!");
   }
 
+  // Generate tokens
   const accessToken = generateAccessToken({
     userId: user.id,
     role: user.role,
@@ -42,7 +59,6 @@ export const loginUser = async (
     userId: user.id,
   });
 
-  // Hash refresh token before storing
   const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
 
   await prisma.refreshToken.create({
@@ -63,9 +79,10 @@ export const loginUser = async (
 };
 
 
+
 // ================= REFRESH =================
 export const refreshAccessToken = async (token: string) => {
-  console.log("Incoming refresh token:", token);
+
   if (!token) {
     throw new Error("Refresh token required");
   }
@@ -83,6 +100,7 @@ export const refreshAccessToken = async (token: string) => {
 
   for (const dbToken of storedTokens) {
     const isMatch = await bcrypt.compare(token, dbToken.tokenHash);
+
     if (isMatch) {
       matchedToken = dbToken;
       break;
@@ -93,13 +111,13 @@ export const refreshAccessToken = async (token: string) => {
     throw new Error("Invalid refresh token");
   }
 
-  // Revoke old token (rotation)
+  // revoke used token
   await prisma.refreshToken.update({
     where: { id: matchedToken.id },
     data: { isRevoked: true },
   });
 
-  // Generate new tokens
+  // generate new tokens
   const newAccessToken = generateAccessToken({
     userId: payload.userId,
     role: payload.role,
@@ -126,8 +144,10 @@ export const refreshAccessToken = async (token: string) => {
 };
 
 
+
 // ================= LOGOUT =================
 export const logoutUser = async (token: string) => {
+
   if (!token) {
     throw new Error("Refresh token required");
   }
@@ -142,13 +162,18 @@ export const logoutUser = async (token: string) => {
   });
 
   for (const dbToken of storedTokens) {
+
     const isMatch = await bcrypt.compare(token, dbToken.tokenHash);
+
     if (isMatch) {
       await prisma.refreshToken.update({
         where: { id: dbToken.id },
         data: { isRevoked: true },
       });
+
       break;
     }
   }
+
+  return { message: "Logged out successfully" };
 };

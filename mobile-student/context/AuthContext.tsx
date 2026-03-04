@@ -20,11 +20,13 @@ export const AuthContext = createContext<AuthContextType>(
 );
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   const isAuthenticated = !!user;
 
+  // restore session on app start
   useEffect(() => {
     const restoreSession = async () => {
       try {
@@ -32,7 +34,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const refreshToken = await getRefreshToken();
 
         if (accessToken && refreshToken) {
-          setUser({ loggedIn: true });
+          setUser({ restored: true });
         }
       } catch (error) {
         console.log("Session restore failed:", error);
@@ -46,16 +48,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (admissionNumber: string, password: string) => {
     try {
+
       const data = await loginRequest(admissionNumber, password);
+
+      console.log("LOGIN RESPONSE:", data);
+
+      if (data.user.role?.toUpperCase() !== "STUDENT") {
+        throw new Error("Only students can login in this app");
+      }
 
       await saveTokens(data.accessToken, data.refreshToken);
 
       setUser(data.user);
+
     } catch (error: any) {
-      console.log(
-        "Login error:",
-        error?.response?.data || error.message
-      );
+
+      console.log("LOGIN ERROR:", error?.response?.data || error.message);
+
       throw error;
     }
   };
