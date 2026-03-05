@@ -9,7 +9,7 @@ import {
 
 const BASE_URL =
   Platform.OS === "android" || Platform.OS === "ios"
-    ? "http://192.168.1.8:5000/api"
+    ? "http://172.17.21.169:5000/api"
     : "http://localhost:5000/api";
 
 console.log("Using API:", BASE_URL);

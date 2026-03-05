@@ -24,19 +24,23 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     try {
-        setLoading(true);
-        setError("");
+      setLoading(true);
+      setError("");
 
-        console.log("LOGIN BUTTON PRESSED");
-        console.log("Bus:", busNumber);
+      console.log("LOGIN BUTTON PRESSED");
+      console.log("Bus:", busNumber);
 
-        await login(busNumber.trim(), password.trim());
+      await login(busNumber.trim(), password.trim());
+
+      console.log("LOGIN SUCCESS");
+
+      router.replace("/(driver)/home");
 
     } catch (err: any) {
-        console.log("LOGIN ERROR:", err);
-        setError("Invalid credentials");
+      console.log("LOGIN ERROR:", err);
+      setError("Invalid credentials");
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
