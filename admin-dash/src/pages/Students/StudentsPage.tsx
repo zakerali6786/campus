@@ -15,11 +15,11 @@ const students = [
 
 const StudentsPage = () => (
   <PageLayout>
-    <h1 className="text-xl font-bold text-foreground mb-4 shrink-0">Student Management</h1>
+    <h1 className="text-xl font-bold text-foreground shrink-0">Student Management</h1>
     <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 overflow-hidden">
-      {/* Table */}
-      <div className="lg:col-span-2 flex flex-col overflow-hidden space-y-4">
-        <div className="flex flex-wrap gap-3 items-center shrink-0">
+      {/* Table - Left/Main Panel */}
+      <div className="lg:col-span-2 flex flex-col overflow-hidden">
+        <div className="flex flex-wrap gap-3 items-center shrink-0 mb-4">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input className="w-full bg-card border border-border rounded-lg pl-10 pr-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring" placeholder="Search by Student ID or Name" />
@@ -38,46 +38,50 @@ const StudentsPage = () => (
             <Plus className="h-4 w-4" /> Add Student
           </button>
         </div>
-        <div className="flex-1 bg-card border border-border rounded-lg overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-card z-10">
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="text-left p-3 font-medium">Student ID</th>
-                <th className="text-left p-3 font-medium">Name</th>
-                <th className="text-left p-3 font-medium">Assigned Bus</th>
-                <th className="text-left p-3 font-medium">Boarding Stop</th>
-                <th className="text-left p-3 font-medium">Status</th>
-                <th className="text-left p-3 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((s, i) => (
-                <tr key={i} className="border-b border-border last:border-0 hover:bg-accent/30">
-                  <td className="p-3 text-foreground">{s.id}</td>
-                  <td className="p-3 text-foreground">{s.name}</td>
-                  <td className="p-3 text-foreground">{s.bus}</td>
-                  <td className="p-3 text-foreground">{s.stop}</td>
-                  <td className="p-3 flex items-center gap-1">
-                    <StatusBadge label={s.status} variant={s.status === "Active" ? "success" : "danger"} />
-                    {s.alert && <AlertTriangle className="h-4 w-4 text-warning" />}
-                  </td>
-                  <td className="p-3">
-                    <div className="flex gap-1">
-                      <button className="p-1 text-muted-foreground hover:text-foreground"><Edit className="h-4 w-4" /></button>
-                      <button className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </td>
+        <div className="flex-1 bg-card border border-border rounded-lg overflow-hidden flex flex-col">
+          <div className="flex-1 overflow-y-auto">
+            <table className="w-full text-sm">
+              <thead className="sticky top-0 bg-card z-10 border-b border-border">
+                <tr className="text-muted-foreground">
+                  <th className="text-left p-3 font-medium">Student ID</th>
+                  <th className="text-left p-3 font-medium">Name</th>
+                  <th className="text-left p-3 font-medium">Assigned Bus</th>
+                  <th className="text-left p-3 font-medium">Boarding Stop</th>
+                  <th className="text-left p-3 font-medium">Status</th>
+                  <th className="text-left p-3 font-medium">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {students.map((s, i) => (
+                  <tr key={i} className="border-b border-border last:border-0 hover:bg-accent/30">
+                    <td className="p-3 text-foreground">{s.id}</td>
+                    <td className="p-3 text-foreground">{s.name}</td>
+                    <td className="p-3 text-foreground">{s.bus}</td>
+                    <td className="p-3 text-foreground">{s.stop}</td>
+                    <td className="p-3 flex items-center gap-1">
+                      <StatusBadge label={s.status} variant={s.status === "Active" ? "success" : "danger"} />
+                      {s.alert && <AlertTriangle className="h-4 w-4 text-warning" />}
+                    </td>
+                    <td className="p-3">
+                      <div className="flex gap-1">
+                        <button className="p-1 text-muted-foreground hover:text-foreground"><Edit className="h-4 w-4" /></button>
+                        <button className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      {/* Add/Edit Panel */}
-      <div className="bg-card border border-border rounded-lg p-4 overflow-auto">
-        <h2 className="font-semibold text-foreground mb-4">Add / Edit Student Details</h2>
-        <div className="space-y-3">
+      {/* Add/Edit Panel - Right Panel */}
+      <div className="bg-card border border-border rounded-lg overflow-hidden flex flex-col">
+        <div className="p-4 shrink-0 border-b border-border">
+          <h2 className="font-semibold text-foreground">Add / Edit Student Details</h2>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
           <div>
             <label className="text-sm text-muted-foreground">Student ID</label>
             <input className="w-full mt-1 bg-secondary border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring" placeholder="Student ID" />
@@ -105,7 +109,7 @@ const StudentsPage = () => (
           </div>
           <div>
             <label className="text-sm text-muted-foreground">Status</label>
-            <div className="flex gap-4 mt-1">
+            <div className="flex gap-4 mt-2">
               <label className="flex items-center gap-2 text-sm text-foreground">
                 <input type="radio" name="status" defaultChecked className="accent-primary" /> Active
               </label>
@@ -114,7 +118,9 @@ const StudentsPage = () => (
               </label>
             </div>
           </div>
-          <button className="w-full px-4 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium mt-2">Save Student</button>
+        </div>
+        <div className="flex flex-col gap-2 p-4 shrink-0 border-t border-border">
+          <button className="w-full px-4 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium">Save Student</button>
           <button className="w-full px-4 py-2 bg-secondary text-foreground rounded-lg text-sm font-medium">Cancel</button>
         </div>
       </div>

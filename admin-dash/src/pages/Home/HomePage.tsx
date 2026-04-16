@@ -21,7 +21,7 @@ const statusVariant = (s: string) => s === "On Time" ? "success" : s === "Delaye
 const HomePage = () => (
   <PageLayout>
     {/* Notifications */}
-    <div className="bg-card border border-border rounded-lg p-3 mb-4 flex items-center gap-6 overflow-x-auto text-sm shrink-0">
+    <div className="bg-card border border-border rounded-lg p-3 flex items-center gap-6 overflow-x-auto text-sm shrink-0">
       {notifications.map((n, i) => (
         <div key={i} className="flex items-center gap-2 shrink-0">
           <n.icon className={`h-4 w-4 ${n.color}`} />
@@ -33,7 +33,7 @@ const HomePage = () => (
     </div>
 
     <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 overflow-hidden">
-      {/* Bus List */}
+      {/* Bus List - Left Panel */}
       <div className="lg:col-span-1 flex flex-col overflow-hidden">
         <div className="relative shrink-0 mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -44,7 +44,7 @@ const HomePage = () => (
           <button className="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-md text-xs font-medium">STATUS</button>
           <button className="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-md text-xs font-medium">CAPACITY</button>
         </div>
-        <div className="flex-1 overflow-auto space-y-3">
+        <div className="flex-1 overflow-y-auto space-y-3 pr-2">
           {buses.map((bus) => {
             const pct = (bus.occupancy / bus.capacity) * 100;
             const barColor = bus.status === "Full" ? "bg-destructive" : bus.status === "Delayed" ? "bg-warning" : "bg-success";
@@ -71,9 +71,9 @@ const HomePage = () => (
         </div>
       </div>
 
-      {/* Map Placeholder */}
+      {/* Map Placeholder - Right Panel */}
       <div className="lg:col-span-2 bg-card border border-border rounded-lg p-6 flex flex-col overflow-hidden">
-        <div className="flex-1 bg-secondary/50 rounded-lg flex items-center justify-center">
+        <div className="flex-1 bg-secondary/50 rounded-lg flex items-center justify-center overflow-hidden">
           <div className="text-center text-muted-foreground">
             <MapPin className="h-12 w-12 mx-auto mb-3 opacity-40" />
             <p className="text-lg font-medium">Live Map View</p>

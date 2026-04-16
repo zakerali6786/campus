@@ -24,35 +24,35 @@ const statusVariant = (s: string) => s === "Active" ? "success" : s === "Mainten
 
 const RoutesPage = () => (
   <PageLayout>
-    <h1 className="text-xl font-bold text-foreground mb-4 shrink-0">Routes & Bus Management</h1>
+    <h1 className="text-xl font-bold text-foreground shrink-0">Routes & Bus Management</h1>
     <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 overflow-hidden">
-      {/* Bus List */}
-      <div className="bg-card border border-border rounded-lg p-4 flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between mb-4 shrink-0">
+      {/* Bus List - Left Panel */}
+      <div className="bg-card border border-border rounded-lg flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between p-4 shrink-0 border-b border-border">
           <h2 className="font-semibold text-foreground">Bus List</h2>
           <button className="flex items-center gap-1 px-3 py-1.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium">
             <Plus className="h-4 w-4" /> Add Bus
           </button>
         </div>
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-y-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-card z-10">
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="text-left p-2 font-medium">Bus ID</th>
-                <th className="text-left p-2 font-medium">Route</th>
-                <th className="text-left p-2 font-medium">Driver</th>
-                <th className="text-left p-2 font-medium">Status</th>
-                <th className="text-left p-2 font-medium">Actions</th>
+            <thead className="sticky top-0 bg-card z-10 border-b border-border">
+              <tr className="text-muted-foreground">
+                <th className="text-left p-3 font-medium">Bus ID</th>
+                <th className="text-left p-3 font-medium">Route</th>
+                <th className="text-left p-3 font-medium">Driver</th>
+                <th className="text-left p-3 font-medium">Status</th>
+                <th className="text-left p-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
               {busList.map((b, i) => (
                 <tr key={i} className="border-b border-border last:border-0">
-                  <td className="p-2 text-foreground">{b.id}</td>
-                  <td className="p-2 text-foreground">{b.route}</td>
-                  <td className="p-2 text-foreground">{b.driver}</td>
-                  <td className="p-2"><StatusBadge label={b.status} variant={statusVariant(b.status)} /></td>
-                  <td className="p-2 flex gap-1">
+                  <td className="p-3 text-foreground">{b.id}</td>
+                  <td className="p-3 text-foreground">{b.route}</td>
+                  <td className="p-3 text-foreground">{b.driver}</td>
+                  <td className="p-3"><StatusBadge label={b.status} variant={statusVariant(b.status)} /></td>
+                  <td className="p-3 flex gap-1">
                     <button className="p-1 text-muted-foreground hover:text-foreground"><Edit className="h-4 w-4" /></button>
                     <button className="p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                   </td>
@@ -63,9 +63,9 @@ const RoutesPage = () => (
         </div>
       </div>
 
-      {/* Route Config */}
+      {/* Route Config - Right Panel */}
       <div className="flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-auto space-y-4">
+        <div className="flex-1 overflow-y-auto space-y-4 pr-2">
           <div className="bg-card border border-border rounded-lg p-4">
             <h2 className="font-semibold text-foreground mb-4">Route Configuration</h2>
             <div className="space-y-2">
